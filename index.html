@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14286E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ST Access">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Subway Tools Access</title>
+<!-- Subway Tools Access Manager. Holds no data: it signs in with the owner's GitHub key, kept only on this device. Created by Pranav Gaikwad -->
+<style>
+:root{--navy:#14286E;--navy2:#1d3a8a;--y:#FFC53D;--bg:#F4F6FB;--card:#fff;--line:#E1E5F0;--ink:#1f2433;--mute:#6B7080;--ok:#2F7D3E;--bad:#B91C1C;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+header{background:var(--navy);color:#fff;border-bottom:4px solid var(--y);padding:calc(10px + env(safe-area-inset-top)) 16px 12px;position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px}
+header img{width:40px;height:40px;border-radius:9px;background:#fff}
+header h1{font-size:19px;margin:0;font-weight:600}
+header small{display:block;color:var(--y);font-size:12.5px}
+header .sp{flex:1}
+.hb{background:transparent;border:1px solid #ffffff55;color:#fff;border-radius:8px;min-height:40px;padding:0 12px}
+main{max-width:860px;margin:0 auto;padding:14px 14px calc(40px + env(safe-area-inset-bottom))}
+h2{font-size:17px;color:var(--navy);margin:22px 2px 10px;display:flex;align-items:center;gap:8px}
+h2 .n{font-size:13px;color:var(--mute);font-weight:400}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.req{border:2px solid var(--y)}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.grow{flex:1}
+.name{font-weight:600;font-size:16px}
+.meta{color:var(--mute);font-size:13px}
+.note{margin:4px 0;font-style:italic}
+.btn{min-height:44px;border-radius:10px;border:1px solid var(--navy);background:#fff;color:var(--navy);padding:0 16px;font-weight:600;cursor:pointer}
+.btn.p{background:var(--y);border-color:#d69e00;color:#1b1b1b}
+.btn.r{border-color:var(--bad);color:var(--bad)}
+.btn:disabled{opacity:.5}
+select,input[type=text],input[type=password],input[type=date],textarea{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;width:100%;font-size:16px}
+textarea{min-height:70px}
+.sw{position:relative;width:56px;height:32px;flex:none}
+.sw input{opacity:0;width:0;height:0;position:absolute}
+.sw span{position:absolute;inset:0;background:#c9cede;border-radius:20px;transition:.15s;cursor:pointer}
+.sw span::after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.15s;box-shadow:0 1px 3px #0003}
+.sw input:checked+span{background:var(--ok)}
+.sw input:checked+span::after{transform:translateX(24px)}
+.sw.danger input:checked+span{background:var(--bad)}
+.pill{font-size:12px;border-radius:10px;padding:2px 8px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.pill.on{color:var(--ok);border-color:#2F7D3E66;background:#eef7ef}
+.pill.off{color:var(--bad);border-color:#B91C1C55;background:#fdf0f0}
+.more{margin-top:12px;border-top:1px solid var(--line);padding-top:12px;display:grid;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:36px;min-width:44px;border-radius:18px;border:1px solid var(--line);background:#fff;padding:0 10px;cursor:pointer}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+label.l{font-size:13px;color:var(--mute);display:grid;gap:4px}
+.empty{color:var(--mute);text-align:center;padding:18px}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--navy);color:#fff;border-left:4px solid var(--y);padding:10px 16px;border-radius:10px;opacity:0;transition:.2s;pointer-events:none;max-width:92vw;z-index:9}
+.toast.show{opacity:1}
+.toast.bad{background:var(--bad)}
+.ov{position:fixed;inset:0;background:#0b1430aa;display:none;align-items:center;justify-content:center;z-index:8;padding:16px}
+.ov.show{display:flex}
+.dlg{background:#fff;border-radius:14px;max-width:420px;width:100%;padding:18px}
+.dlg h3{margin:0 0 8px;color:var(--navy)}
+.login{max-width:460px;margin:30px auto}
+code{background:#eef1f8;border-radius:6px;padding:2px 6px;overflow-wrap:anywhere}
+a{color:var(--navy2)}
+.bar{display:flex;gap:8px;align-items:center}
+@media(max-width:560px){header h1{font-size:17px}.hide-s{display:none}.row.act{width:100%}.row.act .btn{flex:1}}
+</style>
+</head>
+<body>
+<header>
+  <img src="icon-192.png" alt="">
+  <div><h1>Subway Tools Access</h1><small id="sub">Requests, PCs and updates</small></div>
+  <div class="sp"></div>
+  <button class="hb" id="refresh" title="Refresh">Refresh</button>
+</header>
+<main id="main"><div class="empty">Loading...</div></main>
+<div class="ov" id="ov"><div class="dlg" id="dlg"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LS = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}, del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const TOOLS = ["01","02","03","04","05","06","07","08","09","10","11","12","13","14","15","16","17","18","19","20","21","22","clipboard","standards","families"];
+const TNAME = {clipboard:"Clipboard",standards:"Standards",families:"Families"};
+let KEY = LS.get("am.key"), GIST = LS.get("am.gist"), ACCESS = null, UPDATED = null, REQS = [], OPEN = {}, busy = false, filter = "";
+let SEEN = {}; try { SEEN = JSON.parse(LS.get("am.reqs") || "{}"); } catch (e) {}
+
+function toast(m, bad){const t=$("#toast");t.textContent=m;t.classList.toggle("bad",!!bad);t.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("show"),2600)}
+async function gh(method, path, body){
+  const r = await fetch("https://api.github.com" + path, {method, cache:"no-store", headers:{Authorization:"token " + KEY, Accept:"application/vnd.github+json", ...(body ? {"Content-Type":"application/json"} : {})}, body: body ? JSON.stringify(body) : undefined});
+  if (r.status === 401) throw new Error("GitHub refused the key. Sign out and paste it again.");
+  if (!r.ok) throw new Error("GitHub error " + r.status);
+  return r.status === 204 ? null : r.json();
+}
+async function fileOf(gist, name){
+  const g = await gh("GET", "/gists/" + gist + "?t=" + Date.now());
+  const f = g.files && g.files[name]; if (!f) return null;
+  return f.truncated ? await (await fetch(f.raw_url, {cache:"no-store"})).text() : f.content;
+}
+async function loadAccess(){
+  const t = await fileOf(GIST, "subway-access.json");
+  ACCESS = t ? JSON.parse(t) : {};
+  if (!Array.isArray(ACCESS.users)) ACCESS.users = [];
+  UPDATED = new Date();
+}
+// read the newest copy, change it, write it back (so a change made on the PC at the same time is not lost)
+async function change(fn, what){
+  if (busy) return; busy = true;
+  try {
+    await loadAccess();
+    fn(ACCESS);
+    await gh("PATCH", "/gists/" + GIST, {files:{"subway-access.json":{content: JSON.stringify(ACCESS, null, 2)}}});
+    toast(what + " - saved. PCs pick it up within a minute.");
+  } catch (e) { toast(e.message, true); }
+  busy = false; if (ACCESS) filterReqs(); render();
+}
+const findUser = (a, id) => a.users.find(u => String(u.machineId || "").trim().toUpperCase() === id);
+function active(u){
+  if (!u || u.enabled === false) return false;
+  if (u.expires && new Date(u.expires + "T23:59:59") < new Date()) return false;
+  return true;
+}
+function addMonths(m){ const d = new Date(); d.setMonth(d.getMonth() + m); return d.toISOString().slice(0,10); }
+function parseReq(msg, time){
+  const f = k => ((msg || "").match(new RegExp("^" + k + ": ?(.*)$", "m")) || [,""])[1].trim();
+  const r = {id: f("ID").toUpperCase(), name: f("Name"), pc: f("PC"), user: f("User"), note: f("Note"), version: f("Version"), time};
+  return /^[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}$/.test(r.id) ? r : null;
+}
+async function loadRequests(){
+  const topic = ACCESS && ACCESS.requestTopic; if (!topic) { REQS = []; return; }
+  try {
+    const t = await (await fetch("https://ntfy.sh/" + encodeURIComponent(topic) + "/json?poll=1&since=12h", {cache:"no-store"})).text();
+    for (const line of t.split("\n")) {
+      if (!line.trim()) continue;
+      const m = JSON.parse(line); if (m.event !== "message") continue;
+      const r = parseReq(m.message, m.time); if (r) SEEN[r.id] = r;
+    }
+    // keep requests for 14 days on this device (ntfy keeps them 12 hours)
+    const cut = Date.now() / 1000 - 14 * 86400;
+    for (const k in SEEN) if (SEEN[k].time < cut) delete SEEN[k];
+    LS.set("am.reqs", JSON.stringify(SEEN));
+  } catch (e) {}
+  filterReqs();
+}
+function filterReqs(){
+  const denied = ACCESS.denied || [];
+  REQS = Object.values(SEEN).filter(r => !denied.includes(r.id) && !active(findUser(ACCESS, r.id))).sort((a,b) => b.time - a.time);
+}
+async function loadExtras(){
+  const out = {};
+  try { if (ACCESS.updateGist) { const m = JSON.parse(await fileOf(ACCESS.updateGist, "manifest.json") || "{}"); out.update = m.published ? m : null; } } catch (e) {}
+  try { const c = await fileOf(GIST, "subway-clipboard.json"); if (c) out.clip = JSON.parse(c); } catch (e) {}
+  return out;
+}
+let EXTRA = {};
+async function refresh(quiet){
+  if (!KEY || !GIST) return renderLogin();
+  try { await loadAccess(); await loadRequests(); render(); EXTRA = await loadExtras(); render(); if (!quiet) toast("Up to date"); }
+  catch (e) { toast(e.message, true); if (!ACCESS) $("#main").innerHTML = `<div class="card">${esc(e.message)}<br><br><button class="btn" id="out">Sign out</button></div>`, $("#out").onclick = signOut; }
+}
+function fmt(d){ try { return new Date(d).toLocaleString([], {day:"2-digit", month:"short", hour:"2-digit", minute:"2-digit"}); } catch (e) { return d; } }
+function ago(sec){ const m = Math.round((Date.now()/1000 - sec) / 60); return m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.round(m/60) + " h ago" : Math.round(m/1440) + " days ago"; }
+
+function renderLogin(msg){
+  $("#sub").textContent = "Sign in once on this device";
+  $("#main").innerHTML = `<div class="card login">
+    <h2 style="margin-top:0">Sign in</h2>
+    <p>Paste the same GitHub key you use in Subway Tools (Rule Book &gt; Publish). It stays on this device only.</p>
+    <input type="password" id="k" placeholder="ghp_..." autocomplete="off">
+    <div style="height:10px"></div>
+    <button class="btn p" id="go" style="width:100%">Sign in</button>
+    <p class="meta" id="lm">${esc(msg || "")}</p>
+    <p class="meta">Make a key on github.com: Settings &gt; Developer settings &gt; Personal access tokens &gt; Tokens (classic), with the <b>gist</b> permission.</p></div>`;
+  $("#go").onclick = async () => {
+    const k = $("#k").value.trim(); if (k.length < 20) { $("#lm").textContent = "That does not look like a GitHub key."; return; }
+    KEY = k; $("#lm").textContent = "Looking for your access list...";
+    try {
+      let found = null;
+      for (let page = 1; page <= 5 && !found; page++) {
+        const list = await gh("GET", "/gists?per_page=100&page=" + page);
+        found = list.find(g => g.files && g.files["subway-access.json"]);
+        if (list.length < 100) break;
+      }
+      if (!found) throw new Error("No gist with subway-access.json was found for this key.");
+      GIST = found.id; LS.set("am.key", KEY); LS.set("am.gist", GIST);
+      refresh(true);
+    } catch (e) { KEY = null; $("#lm").textContent = e.message; }
+  };
+}
+function signOut(){ LS.del("am.key"); LS.del("am.gist"); KEY = GIST = null; ACCESS = null; renderLogin("Signed out."); }
+
+function ask(title, text, okLabel, danger){
+  return new Promise(res => {
+    $("#dlg").innerHTML = `<h3>${esc(title)}</h3><p>${esc(text)}</p><div class="bar" style="justify-content:flex-end"><button class="btn" id="no">Cancel</button><button class="btn ${danger ? "r" : "p"}" id="yes">${esc(okLabel)}</button></div>`;
+    $("#ov").classList.add("show");
+    const done = v => { $("#ov").classList.remove("show"); res(v); };
+    $("#no").onclick = () => done(false); $("#yes").onclick = () => done(true);
+  });
+}
+
+function reqCard(r){
+  const known = findUser(ACCESS, r.id);
+  return `<div class="card req" data-req="${esc(r.id)}">
+    <div class="name">${esc(r.name || r.pc)}</div>
+    <div class="meta">PC ${esc(r.pc)} · user ${esc(r.user)} · ${ago(r.time)}${known ? " · already listed (off or expired)" : ""}</div>
+    ${r.note ? `<div class="note">“${esc(r.note)}”</div>` : ""}
+    <div class="meta">ID ${esc(r.id)}${r.version ? " · v" + esc(r.version) : ""}</div>
+    <div class="row act" style="margin-top:10px">
+      <select class="exp" style="width:auto;flex:1"><option value="1">1 month</option><option value="6">6 months</option><option value="12" selected>1 year</option><option value="0">No end date</option></select>
+      <button class="btn p" data-a="grant">Grant</button><button class="btn r" data-a="deny">Deny</button>
+    </div></div>`;
+}
+function userCard(u, i){
+  const id = String(u.machineId || "").toUpperCase(), on = u.enabled !== false, act = active(u);
+  const expired = on && !act;
+  const tools = Array.isArray(u.tools) && u.tools.length && !u.tools.includes("all") ? u.tools : null;
+  const open = OPEN[id];
+  return `<div class="card" data-user="${esc(id)}">
+    <div class="row">
+      <div class="grow"><div class="name">${esc(u.name || "(no name)")}</div>
+        <div class="meta">${esc(id)} · ${u.expires ? (expired ? "expired " : "until ") + esc(u.expires) : "no end date"}${tools ? " · " + tools.length + " tools" : ""}</div></div>
+      <span class="pill ${act ? "on" : "off"}">${act ? "On" : expired ? "Expired" : "Off"}</span>
+      <label class="sw" title="Allowed"><input type="checkbox" data-a="toggle" ${on ? "checked" : ""}><span></span></label>
+    </div>
+    <div class="row" style="margin-top:8px"><button class="btn" data-a="more" style="min-height:36px">${open ? "Close" : "Edit"}</button></div>
+    ${open ? `<div class="more">
+      <label class="l">Name<input type="text" class="nm" value="${esc(u.name || "")}"></label>
+      <label class="l">Access until<div class="bar"><input type="date" class="dt" value="${esc(u.expires || "")}"><button class="btn" data-a="noend" style="white-space:nowrap">No end</button></div></label>
+      <div class="chips"><button class="chip" data-a="plus" data-m="1">+1 month</button><button class="chip" data-a="plus" data-m="6">+6 months</button><button class="chip" data-a="plus" data-m="12">+1 year</button></div>
+      <div class="l">Tools</div>
+      <div class="chips">
+        <button class="chip ${!tools ? "on" : ""}" data-a="all">All tools</button>
+        ${TOOLS.map(t => `<button class="chip ${tools && tools.includes(t) ? "on" : ""}" data-a="tool" data-t="${t}">${TNAME[t] || t}</button>`).join("")}
+      </div>
+      <div class="row act"><button class="btn p" data-a="save">Save</button><button class="btn r" data-a="remove">Remove PC</button></div>
+    </div>` : ""}
+  </div>`;
+}
+function render(){
+  if (!ACCESS) return;
+  $("#sub").textContent = "Updated " + (UPDATED ? UPDATED.toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"}) : "");
+  const users = ACCESS.users.filter(u => !filter || (String(u.name) + " " + String(u.machineId)).toLowerCase().includes(filter));
+  const onCount = ACCESS.users.filter(active).length;
+  const topic = ACCESS.requestTopic;
+  $("#main").innerHTML = `
+    <h2>Requests <span class="n">${REQS.length}</span></h2>
+    ${REQS.length ? REQS.map(reqCard).join("") : `<div class="card empty">No waiting requests. ${topic ? "New PCs press <b>Request access</b> in Subway Tools." : "Press <b>Set up the site</b> in Subway Tools (Access page) to switch requests on."}</div>`}
+    <h2>Everyone</h2>
+    <div class="card">
+      <div class="row"><div class="grow"><div class="name">Block everyone</div><div class="meta">Every PC stops, except yours</div></div>
+        <label class="sw danger"><input type="checkbox" id="blockAll" ${ACCESS.blockAll ? "checked" : ""}><span></span></label></div>
+      <label class="l" style="margin-top:12px">Message shown when a tool starts (empty = none)<textarea id="msg">${esc(ACCESS.message || "")}</textarea></label>
+      <div style="margin-top:8px"><button class="btn" id="saveMsg">Save message</button></div>
+    </div>
+    <h2>PCs <span class="n">${onCount} on · ${ACCESS.users.length} listed</span></h2>
+    ${ACCESS.users.length > 5 ? `<input type="text" id="find" placeholder="Search name or ID" value="${esc(filter)}" style="margin-bottom:10px">` : ""}
+    ${users.length ? users.map(userCard).join("") : `<div class="card empty">No PCs yet. Grant a request to add one.</div>`}
+    <h2>Updates</h2>
+    <div class="card">
+      <div class="row"><div class="grow"><div class="name">Subway Tools update</div><div class="meta">${EXTRA.update ? "Version " + esc(EXTRA.update.version) + " · published " + fmt(EXTRA.update.published) + " · " + (EXTRA.update.files || []).length + " files" : "Nothing published yet. Use Publish update in Subway Tools on your PC."}</div></div></div>
+      <div class="row" style="margin-top:10px"><div class="grow"><div class="name">Smart Clipboard team list</div><div class="meta">${EXTRA.clip ? (EXTRA.clip.count || (EXTRA.clip.items || []).length) + " texts · broadcast " + fmt(EXTRA.clip.published) : "Not broadcast yet."}</div></div></div>
+    </div>
+    <h2>Notifications</h2>
+    <div class="card">${topic ? `Install the free <b>ntfy</b> app, tap <b>+</b> and subscribe to <code>${esc(topic)}</code>. Every request then shows as a notification; tap it to open this app.<div style="margin-top:10px" class="bar"><button class="btn" id="copyTopic">Copy topic</button><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="https://ntfy.sh/${encodeURIComponent(topic)}" target="_blank" rel="noopener">Open in ntfy</a></div>` : "Not set up yet."}</div>
+    <div style="margin-top:22px" class="bar"><button class="btn" id="out">Sign out of this device</button></div>`;
+  bind();
+}
+function bind(){
+  const a = ACCESS;
+  document.querySelectorAll("[data-req]").forEach(card => {
+    const id = card.dataset.req, r = REQS.find(x => x.id === id);
+    card.querySelector("[data-a=grant]").onclick = () => {
+      const m = +card.querySelector(".exp").value, nm = r.name || r.pc;
+      change(x => { let u = findUser(x, id); if (!u) { u = {}; x.users.push(u); } u.name = nm; u.machineId = id; u.enabled = true; if (m) u.expires = addMonths(m); else delete u.expires; }, "Granted " + nm);
+    };
+    card.querySelector("[data-a=deny]").onclick = async () => {
+      if (!await ask("Deny " + (r.name || r.pc) + "?", "Their request disappears. They can ask again later.", "Deny", true)) return;
+      change(x => { x.denied = x.denied || []; if (!x.denied.includes(id)) x.denied.push(id); }, "Denied " + (r.name || r.pc));
+    };
+  });
+  document.querySelectorAll("[data-user]").forEach(card => {
+    const id = card.dataset.user;
+    card.querySelector("[data-a=toggle]").onchange = e => { const on = e.target.checked; change(x => { const u = findUser(x, id); if (u) u.enabled = on; }, (on ? "Turned on " : "Turned off ") + (findUser(a, id) || {}).name); };
+    card.querySelector("[data-a=more]").onclick = () => { OPEN[id] = !OPEN[id]; render(); };
+    if (!OPEN[id]) return;
+    const u = findUser(a, id);
+    let sel = Array.isArray(u.tools) && u.tools.length && !u.tools.includes("all") ? [...u.tools] : null;
+    const dt = card.querySelector(".dt");
+    card.querySelectorAll("[data-a=plus]").forEach(b => b.onclick = () => { const base = dt.value && new Date(dt.value) > new Date() ? new Date(dt.value) : new Date(); base.setMonth(base.getMonth() + +b.dataset.m); dt.value = base.toISOString().slice(0,10); });
+    card.querySelector("[data-a=noend]").onclick = () => dt.value = "";
+    card.querySelector("[data-a=all]").onclick = e => { sel = null; card.querySelectorAll(".chip[data-a=tool]").forEach(c => c.classList.remove("on")); e.target.classList.add("on"); };
+    card.querySelectorAll("[data-a=tool]").forEach(c => c.onclick = () => { sel = sel || []; const t = c.dataset.t; sel = sel.includes(t) ? sel.filter(x => x !== t) : [...sel, t]; c.classList.toggle("on"); card.querySelector("[data-a=all]").classList.toggle("on", !sel.length); if (!sel.length) sel = null; });
+    card.querySelector("[data-a=save]").onclick = () => {
+      const nm = card.querySelector(".nm").value.trim(), ex = dt.value;
+      change(x => { const v = findUser(x, id); if (!v) return; v.name = nm; if (ex) v.expires = ex; else delete v.expires; if (sel) v.tools = sel; else delete v.tools; }, nm + " updated");
+      OPEN[id] = false;
+    };
+    card.querySelector("[data-a=remove]").onclick = async () => {
+      if (!await ask("Remove " + (u.name || id) + "?", "This PC stops working with Subway Tools. You can grant it again if it asks.", "Remove", true)) return;
+      change(x => { x.users = x.users.filter(v => String(v.machineId || "").trim().toUpperCase() !== id); }, "Removed " + (u.name || id));
+    };
+  });
+  const ba = $("#blockAll");
+  if (ba) ba.onchange = async e => {
+    const on = e.target.checked;
+    if (on && !await ask("Block everyone?", "Every PC except yours stops working until you switch this off.", "Block everyone", true)) { e.target.checked = false; return; }
+    change(x => { x.blockAll = on; }, on ? "Everyone blocked" : "Everyone unblocked");
+  };
+  const sm = $("#saveMsg"); if (sm) sm.onclick = () => { const m = $("#msg").value; change(x => { x.message = m; }, "Message saved"); };
+  const f = $("#find"); if (f) f.oninput = () => { filter = f.value.toLowerCase(); const pos = f.selectionStart; render(); const n = $("#find"); n.focus(); n.setSelectionRange(pos, pos); };
+  const ct = $("#copyTopic"); if (ct) ct.onclick = async () => { try { await navigator.clipboard.writeText(a.requestTopic); toast("Topic copied"); } catch (e) { toast("Select the topic and copy it", true); } };
+  $("#out").onclick = async () => { if (await ask("Sign out?", "The GitHub key is removed from this device.", "Sign out")) signOut(); };
+}
+
+$("#refresh").onclick = () => refresh(false);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && KEY) refresh(true); });
+setInterval(() => { if (!document.hidden && KEY && !busy && !Object.values(OPEN).some(Boolean)) refresh(true); }, 60000);
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+refresh(true);
+}
+</script>
+</body>
+</html>
